@@ -319,12 +319,8 @@ class _SignInScreenState extends State<SignInScreen> {
 
     if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-<<<<<<< HEAD
         const SnackBar(
             content: Text('Please provide both email and password.')),
-=======
-        const SnackBar(content: Text('Please provide both email and password.')),
->>>>>>> 263150e (add row level security and superbase policies, connect to frontend and sumarise all work done so far)
       );
       return;
     }
@@ -333,55 +329,46 @@ class _SignInScreenState extends State<SignInScreen> {
       _isLoading = true;
     });
 
-<<<<<<< HEAD
-    // TODO: Integrate authentication when available
-    // For now, proceed with default role navigation
-    await Future.delayed(const Duration(seconds: 2)); // Simulate auth delay
-=======
-    final response = await SupabaseService.signInWithEmail(
-      email: email,
-      password: password,
-    );
->>>>>>> 263150e (add row level security and superbase policies, connect to frontend and sumarise all work done so far)
-
-    setState(() {
-      _isLoading = false;
-    });
-
-<<<<<<< HEAD
-    // Default to Farmer role for now
-    Widget destination = const FarmerHomeScreen();
-
-=======
-    if (response.error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(response.error!.message)),
+    try {
+      final response = await SupabaseService.signInWithEmail(
+        email: email,
+        password: password,
       );
-      return;
-    }
 
-    final profile = await SupabaseService.getCurrentUserProfile();
-    if (profile == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Signed in, but profile data was not found.')),
+      setState(() {
+        _isLoading = false;
+      });
+
+      final profile = await SupabaseService.getCurrentUserProfile();
+      if (profile == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Signed in, but profile data was not found.')),
+        );
+        return;
+      }
+
+      final role = profile['role']?.toString() ?? 'Buyer';
+      Widget destination = const FarmerHomeScreen();
+
+      if (role == 'Buyer') {
+        destination = const MainNavigationWrapper();
+      } else if (role == 'Logistics') {
+        destination = const MainNavWrapper();
+      }
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => destination),
       );
-      return;
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Sign in failed: ${e.toString()}')),
+      );
     }
-
-    final role = profile['role']?.toString() ?? 'Buyer';
-    Widget destination = const FarmerHomeScreen();
-
-    if (role == 'Buyer') {
-      destination = const MainNavigationWrapper();
-    } else if (role == 'Logistics') {
-      destination = const MainNavWrapper();
-    }
-
->>>>>>> 263150e (add row level security and superbase policies, connect to frontend and sumarise all work done so far)
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => destination),
-    );
   }
 
   // --- ADJUSTED HELPER FOR TEXTFIELDS (Same Height as Button) ---
